@@ -21,7 +21,7 @@ BarWidget {
     function open(): void { root.open() }
     function close(): void { root.close() }
     function toggle(): void { root.toggle() }
-    function status(): string { return JSON.stringify({uiRevision:"minimal-glass-20261102", open:dashboard.open, tab:dashboard.activeTabIndex, surfaceOpacity:dashboard.surfaceOpacity}) }
+    function status(): string { return JSON.stringify({uiRevision:"universal-blur-glass-20261106", open:dashboard.open, tab:dashboard.activeTabIndex, surfaceOpacity:dashboard.surfaceOpacity}) }
     function switchTab(index: int): void { dashboard.activeTabIndex = index; root.open() }
   }
 
