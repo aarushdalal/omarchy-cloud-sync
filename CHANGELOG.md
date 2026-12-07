@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0] - 2026-12-07
+
+- **Native Rust Fast-Path CLI (`omarchy-tools` / `omarchy-cloud-sync`)**:
+  - Updated `bin/omarchy-cloud-sync` and `install.sh` to dispatch fast-path status/config/browse/check commands (`status`, `check`, `list-dirs`, `refresh-storage`, `set-*`, `clear-logs`) through native Rust `omarchy-tools` (`210.6 ms -> 56.5 ms`, **3.7x** faster, `-68.2%` CPU) while preserving Python execution for `sync-blocking`, `cleanup-temporary`, and restore flows.
+  - Added scrubbed Rust workspace (`rust/`) and prebuilt `omarchy-tools-linux-x86_64.tar.gz` binary asset with `SIGPIPE` `SIG_DFL` support.
+- **UI Polish Included**: Included universal 68% black glass backdrop styling commit (`9cf5734`).
+
 ## [1.3.0] - 2026-11-06
 
 ### Upgraded

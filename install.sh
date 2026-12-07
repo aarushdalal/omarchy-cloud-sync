@@ -90,13 +90,32 @@ do_install() {
   for item in "$SCRIPT_DIR"/*; do
     local base="$(basename "$item")"
     case "$base" in
-      install.sh|README.md|LICENSE|CHANGELOG.md|project-manifest.json|docs|assets|.git|.gitignore|bin|hooks|systemd|examples)
+      install.sh|README.md|LICENSE|CHANGELOG.md|project-manifest.json|docs|assets|.git|.gitignore|bin|hooks|systemd|examples|rust)
         ;;
       *)
         run_cmd cp -r "$item" "$TARGET_PLUGIN_DIR/"
         ;;
     esac
   done
+
+  # Install or build native Rust omarchy-tools fast-path CLI (with Python fallback preserved)
+  local rust_lib_dir="$HOME/.local/lib/daemonos-rust"
+  run_cmd mkdir -p "$rust_lib_dir"
+  if [[ -f "$SCRIPT_DIR/rust/Cargo.toml" ]] && command -v cargo >/dev/null 2>&1; then
+    if (( DRY_RUN )); then
+      echo "[DRY-RUN] cargo build --release --manifest-path '$SCRIPT_DIR/rust/Cargo.toml' -p omarchy-tools"
+    else
+      cargo build --release --manifest-path "$SCRIPT_DIR/rust/Cargo.toml" -p omarchy-tools &&
+        install -m 0755 "$SCRIPT_DIR/rust/target/release/omarchy-tools" "$rust_lib_dir/omarchy-tools" || true
+    fi
+  elif [[ "$(uname -m)" == "x86_64" ]] && command -v curl >/dev/null 2>&1; then
+    local asset_url="https://github.com/aarushdalal/omarchy-cloud-sync/releases/download/v1.4.0/omarchy-tools-linux-x86_64.tar.gz"
+    if (( DRY_RUN )); then
+      echo "[DRY-RUN] curl -fsSL '$asset_url' | tar -xz -C '$rust_lib_dir'"
+    else
+      curl -fsSL "$asset_url" | tar -xz -C "$rust_lib_dir" 2>/dev/null && chmod +x "$rust_lib_dir/omarchy-tools" || true
+    fi
+  fi
 
   # Install CLI executables
   if [[ -d "$SCRIPT_DIR/bin" ]]; then

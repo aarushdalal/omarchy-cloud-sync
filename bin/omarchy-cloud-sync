@@ -7,6 +7,24 @@ real-time transfer progress streaming, and Quickshell desktop integration.
 
 import sys
 import os
+
+_RUST_TOOLS = os.path.expanduser(
+    os.environ.get("DAEMONOS_RUST_TOOLS", "~/.local/lib/daemonos-rust/omarchy-tools")
+)
+_RUST_FAST_CMDS = {
+    "status", "--status", "status-json", "--json", "check",
+    "list-dirs", "ls-dirs", "browse", "refresh-storage",
+    "set-remote", "set-remote-root", "set-schedule",
+    "set-transfers", "set-concurrency", "clear-logs",
+}
+if (
+    __name__ == "__main__"
+    and os.environ.get("OMARCHY_CLOUD_SYNC_FORCE_PYTHON") != "1"
+    and os.access(_RUST_TOOLS, os.X_OK)
+):
+    _sub = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if _sub in _RUST_FAST_CMDS:
+        os.execv(_RUST_TOOLS, ["omarchy-cloud-sync", "--multicall", "omarchy-cloud-sync", *sys.argv[1:]])
 import time
 import json
 import signal
